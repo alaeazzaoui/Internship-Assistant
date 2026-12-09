@@ -1,0 +1,4 @@
+id,title,company,score,matching,missing,approved,apply_url
+1,Stage PFE Data Analyst (H/F),Circet Morocco,60,Python;Pandas;NumPy;Excel;Data Mining;MySQL;PostgreSQL;MongoDB;Oracle;Power BI;Git;GitHub;Scrum,,True,https://www.dreamjob.ma/stage/2-offres-de-stage-pfe-en-data-chez-circet-morocco-a-casablanca
+2,Stage PFE Data Engineer (H/F),Circet Morocco,60,Python;Java;MySQL;PostgreSQL;MongoDB;Oracle;Cassandra;Neo4j;Redis;Apache Hadoop;Git;GitHub;Scrum,,True,https://www.dreamjob.ma/stage/2-offres-de-stage-pfe-en-data-chez-circet-morocco-a-casablanca
+3,Stagiaire Marketing (PFE),JTI,10,,Marketing;Sales;Management,True,https://www.dreamjob.ma/emploi/commerciaux-finance-et-stages-pfe-jti-recrute-10-profils-dans-5-villes

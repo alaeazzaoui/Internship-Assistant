@@ -1,0 +1,9 @@
+Dear TestLabs Hiring Team,
+
+I am writing to express my enthusiastic interest in the Python Automation Intern position, as advertised. As an Engineering Degree student specializing in AI & Data at EMSI, I possess a strong foundation in Python, Pandas, and Git, which are directly aligned with the requirements of this role.
+
+During my Predictive Maintenance Internship at Redal SA, I gained practical experience in developing end-to-end platforms, including designing ML pipelines and building REST APIs. My IT & Networks Internship at the High Commission for Planning further honed my automation skills, where I developed a CVE alert manager that automated data import and included a statistical monitoring dashboard using Django. These experiences have equipped me with a solid understanding of automating processes and handling data efficiently.
+
+My projects, such as 'Customer Reviews Sentiment Analysis' and 'Coworking reservation' (both utilizing Python), demonstrate my ability to apply these skills to real-world problems. I am proficient in using Pandas for data manipulation and analysis, and I am adept with Git for version control, ensuring collaborative and organized development.
+
+I am eager to leverage my technical expertise and passion for automation to contribute to TestLabs. I am confident that my proactive approach and proven ability to develop robust solutions make me an ideal candidate for this internship. Thank you for considering my application.

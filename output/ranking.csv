@@ -1,0 +1,2 @@
+id,title,company,score,matching,missing,approved,apply_url
+5,Python Automation Intern,TestLabs,100,Python;Pandas;Git,,True,https://example.com/apply/5

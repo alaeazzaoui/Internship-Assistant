@@ -1,0 +1,4 @@
+https://www.arbeitnow.com/api/job-board-api
+https://jobicy.com/api/jobs
+https://remoteok.com/api
+https://himalayas.app/jobs/api
