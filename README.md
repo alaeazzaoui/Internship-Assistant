@@ -12,6 +12,9 @@ Optional: MODEL (default gemini-2.5-flash), FALLBACK_MODEL (default gemini-2.5-f
 On a temporary error (429/5xx) each call is retried after 2, 5 and 10 s, then sent once to the fallback model.
 
 ## Command line
+CVs are not stored in the repository: first create a my_cvs folder and put your CV(s) in it (.pdf, .docx or .txt).
+
+    mkdir my_cvs                             # then copy your CV into it, e.g. my_cvs/my_cv.pdf
     python internship_assistant.py --cv my_cvs --offers real_offers.csv --mock --auto-approve   # offline test, no API call
     python internship_assistant.py --cv my_cvs/my_cv.pdf --offers real_offers.csv --city Casablanca --top 3
     python test_validations.py               # safety-net tests
