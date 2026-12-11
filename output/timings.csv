@@ -1,6 +1,0 @@
-date,interface,event,cv,ai,source,offers_read,offers_scored,letters,t_cv_s,t_search_s,t_filter_s,t_score_s,t_letters_s,t_total_s,manual_min,saved_min
-2026-12-11 16:41:30,cli,analyse+lettres,my_cv.pdf,gemini-2.5-flash,real_offers.csv,500,3,3,10.51,,0.04,15.49,38.34,64.38,355.0,353.9
-2026-12-11 16:42:17,cli,analyse+lettres,test_cv_finance.pdf,gemini-2.5-flash,real_offers.csv,500,3,3,5.28,,0.02,23.68,17.57,46.55,355.0,354.2
-2026-12-11 16:43:07,cli,analyse+lettres,test_cv_marketing.pdf,gemini-2.5-flash,real_offers.csv,500,3,3,4.8,,0.02,25.38,20.18,50.38,355.0,354.2
-2026-12-11 17:26:27,web,analyse,Alae_AZZAOUI.pdf,gemini-2.5-flash,"Google Jobs : « stage Python », « stage Java » (Rabat, Morocco)",13,10,,2.82,0.22,0.0,28.7,,31.74,56.5,56.0
-2026-12-11 17:27:35,web,lettre,Alae_AZZAOUI.pdf,gemini-2.5-flash,Stage PFE - Développeur Backend Python / FastAPI @ Cnexia,,,1,,,,,6.57,6.57,30.0,29.9

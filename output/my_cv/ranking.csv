@@ -1,4 +1,0 @@
-id,title,company,score,matching,missing,approved,apply_url
-29,NLP Intern,Nimbus Solutions (Demo),100,Pandas;Python;TensorFlow,,False,https://example.com/test-offer/29
-55,Stage Data Analyst (PFE),Riad Systems (Demo),100,Excel;Pandas;Python,,False,https://example.com/test-offer/55
-164,NLP Intern,Sirocco Services (Demo),75,Pandas;Python;TensorFlow,Deep Learning,False,https://example.com/test-offer/164
