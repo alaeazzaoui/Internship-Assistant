@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistant Stages</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Assistant Stages</div>
+  <span id="mode-badge" class="badge">…</span>
+</header>
+
+<main class="layout">
+  <section class="workspace">
+    <!-- 1. CV -->
+    <div class="card">
+      <h2><span class="step">1</span> Votre CV</h2>
+      <form id="cv-form">
+        <label class="drop" id="drop">
+          <input type="file" id="cv-file" name="cv" accept=".pdf,.docx,.txt" hidden>
+          <span id="drop-text">Glissez votre CV ici ou <u>choisissez un fichier</u> (.pdf, .docx, .txt)</span>
+        </label>
+        <div class="row">
+          <label>Ville <input type="text" id="city" placeholder="toutes"></label>
+          <label>Offres à classer
+            <select id="top"><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
+          </label>
+          <label class="check"><input type="checkbox" id="strict"> Seulement avec compétences en commun</label>
+          <label class="check"><input type="checkbox" id="mock"> Mode démo (sans IA)</label>
+        </div>
+        <div class="row">
+          <label class="check" id="web-label"><input type="checkbox" id="web"> Rechercher les offres sur Internet (Google Jobs)</label>
+          <label class="grow">Mots-clés <input type="text" id="keywords" disabled
+            placeholder="auto d'après le CV, ou ex. : stage data, PFE développeur"></label>
+        </div>
+        <button type="submit" class="primary" id="analyze-btn">Analyser</button>
+        <p class="error" id="cv-error" hidden></p>
+      </form>
+    </div>
+
+    <!-- 2. Profile -->
+    <div class="card" id="profile-card" hidden>
+      <h2><span class="step">2</span> Profil extrait <small>vérifiez-le avant de continuer</small></h2>
+      <div id="profile"></div>
+    </div>
+
+    <!-- 3. Offers -->
+    <div class="card" id="offers-card" hidden>
+      <div class="card-head">
+        <h2><span class="step">3</span> Offres classées</h2>
+        <a class="button" id="export-btn" href="/api/export">Télécharger les candidatures approuvées</a>
+      </div>
+      <p class="muted" id="offers-summary"></p>
+      <ol id="offers" class="offers"></ol>
+    </div>
+  </section>
+
+  <!-- Chat -->
+  <aside class="chat card">
+    <div class="card-head">
+      <h2>Assistant</h2>
+      <button class="link" id="chat-reset" title="Effacer la conversation">Nouvelle conversation</button>
+    </div>
+    <div id="messages" class="messages">
+      <div class="msg bot">Bonjour ! Analysez votre CV à gauche, puis posez-moi vos questions sur les offres, les compétences qui vous manquent ou votre lettre de motivation.</div>
+    </div>
+    <div class="suggestions" id="suggestions">
+      <button>Pourquoi la première offre est-elle en tête ?</button>
+      <button>Quelles compétences me manquent ?</button>
+      <button>Rends la lettre de la première offre plus formelle.</button>
+    </div>
+    <form id="chat-form" class="chat-input">
+      <textarea id="chat-text" rows="2" maxlength="2000" placeholder="Votre question… (Entrée pour envoyer)" disabled></textarea>
+      <button class="primary" id="chat-send" disabled>Envoyer</button>
+    </form>
+  </aside>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

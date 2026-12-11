@@ -1,0 +1,4 @@
+id,title,company,score,matching,missing,approved,apply_url
+227,Accounting Intern,Argan Services (Demo),90,Taxation;Bookkeeping;Excel,,True,https://example.com/test-offer/227
+415,Corporate Finance Intern (H/F),Mosaic Consulting (Demo),90,Financial Analysis;Budgeting;Accounting;Excel,,True,https://example.com/test-offer/415
+12,Risk and Compliance Intern,Amazigh Solutions (Demo),50,Accounting;Excel,Compliance,True,https://example.com/test-offer/12

@@ -13,15 +13,23 @@ How it works (polite scraping, standard library only):
 Not supported on purpose: login-protected sites (LinkedIn, etc.), CAPTCHAs, or anything that
 robots.txt or the site's terms forbid. Always check a site's terms before scraping it.
 
+Internet search (recommended): --search queries Google Jobs through the SerpApi API (key in SERPAPI_KEY).
+
 Usage:
+    python fetch_offers.py --search "stage data" --location Casablanca --out offers.csv
     python fetch_offers.py --urls urls.txt --out offers.csv --append
 """
 import argparse
 import csv
+import hashlib
 import html
 import json
+import os
 import re
+import sys
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 import urllib.robotparser
 from datetime import date, timedelta
@@ -190,18 +198,139 @@ def write_csv(offers, out: str, append: bool):
     return added, len(existing)
 
 
+# ----------------------------------------------------------------------------------------------
+# Internet search: Google Jobs through the SerpApi API (free plan: 250 searches / month)
+# Google Jobs gathers offers from LinkedIn, Indeed, ReKrute, company sites... Those sites block bots,
+# so the API is the legal way to reach them. One search = one page of 10 offers.
+# ----------------------------------------------------------------------------------------------
+SERPAPI_URL = "https://serpapi.com/search.json"
+SEARCH_COUNTRY = os.environ.get("SEARCH_COUNTRY", "Morocco")   # appended to a bare city name
+SEARCH_GL = os.environ.get("SEARCH_GL", "ma")                  # Google country code
+CACHE_DIR = Path(__file__).resolve().parent / "cache" / "serpapi"
+
+
+class SearchError(Exception):
+    """The search API refused or failed (no key, bad key, quota used up, network)."""
+
+
+def serpapi_key() -> str:
+    """SERPAPI_KEY from the environment, or from the Windows user variables (set once, kept)."""
+    key = os.environ.get("SERPAPI_KEY", "").strip()
+    if not key and sys.platform == "win32":
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
+                key = str(winreg.QueryValueEx(k, "SERPAPI_KEY")[0]).strip()
+        except OSError:
+            pass
+    return key
+
+
+def search_location(city) -> str:
+    city = (city or "").strip()
+    if not city:
+        return SEARCH_COUNTRY
+    return city if "," in city else f"{city}, {SEARCH_COUNTRY}"
+
+
+def _serpapi_page(params: dict) -> dict:
+    """One API call, cached on disk for the day: the same search the same day costs nothing."""
+    tag = json.dumps(params, sort_keys=True) + date.today().isoformat()
+    cache = CACHE_DIR / (hashlib.sha1(tag.encode()).hexdigest() + ".json")
+    if cache.exists():
+        return json.loads(cache.read_text(encoding="utf-8"))
+    key = serpapi_key()
+    if not key:
+        raise SearchError("SERPAPI_KEY n'est pas défini : créez une clé gratuite sur serpapi.com (voir README).")
+    url = SERPAPI_URL + "?" + urllib.parse.urlencode(dict(params, api_key=key))
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r:
+            data = json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            msg = json.loads(e.read().decode("utf-8", "ignore")).get("error", "")
+        except ValueError:
+            msg = ""
+        raise SearchError(f"SerpApi a refusé la recherche (HTTP {e.code}) : {msg or e.reason}")
+    except (urllib.error.URLError, TimeoutError) as e:
+        raise SearchError(f"SerpApi injoignable : {e}")
+    if data.get("error") and "hasn't returned any results" not in data["error"]:
+        raise SearchError(f"SerpApi : {data['error']}")
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    return data
+
+
+def google_job_offer(j: dict):
+    title = clean(j.get("title"))
+    link = next((o.get("link") for o in j.get("apply_options") or [] if o.get("link")), "") or j.get("share_link", "")
+    if not title or not link:
+        return None
+    desc = clean(j.get("description"))
+    skills = [s for s in KNOWN_SKILLS if re.search(rf"(?<!\w){re.escape(s)}(?!\w)", f"{title} {desc}", re.I)]
+    return {"title": title, "company": clean(j.get("company_name")), "city": clean(j.get("location")),
+            "description": desc[:1500], "skills": ";".join(skills), "deadline": "", "apply_url": link,
+            "_kind": clean((j.get("detected_extensions") or {}).get("schedule_type"))}
+
+
+def search_offers(queries, city=None, pages=1, keyword_re=INTERN_RE):
+    """Search Google Jobs for each query. Returns (offers, report), internships only, without duplicates.
+    pages = result pages per query (10 offers and 1 search each)."""
+    found, seen, report = [], set(), []
+    location = search_location(city)
+    for q in queries:
+        params = {"engine": "google_jobs", "q": q, "location": location, "gl": SEARCH_GL, "hl": "fr"}
+        got = kept = 0
+        for _ in range(max(1, pages)):
+            data = _serpapi_page(params)
+            for j in data.get("jobs_results", []):
+                o = google_job_offer(j)
+                if not o:
+                    continue
+                got += 1
+                kind = o.pop("_kind")
+                key = (o["title"].lower(), o["company"].lower())
+                if key in seen or o["apply_url"] in seen:
+                    continue
+                # keep internships: the title or Google's job type ("Stage", "Internship") must match
+                if not (keyword_re.search(o["title"]) or keyword_re.search(kind)):
+                    continue
+                seen.update([key, o["apply_url"]]); found.append(o); kept += 1
+            token = (data.get("serpapi_pagination") or {}).get("next_page_token")
+            if not token:
+                break
+            params = dict(params, next_page_token=token)
+        report.append((f"Google Jobs « {q} » ({location})", f"{got} offre(s) trouvée(s), {kept} stage(s) retenu(s)"))
+    return found, report
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Polite offer collector (robots.txt aware)")
-    ap.add_argument("--urls", required=True, help="text file, one URL per line (# for comments)")
+    ap = argparse.ArgumentParser(description="Polite offer collector (robots.txt aware) + Google Jobs search")
+    ap.add_argument("--urls", help="text file, one URL per line (# for comments)")
+    ap.add_argument("--search", action="append", default=[], metavar="QUERY",
+                    help='search Google Jobs via SerpApi, e.g. --search "stage data" (repeatable)')
+    ap.add_argument("--location", help=f"city for --search, e.g. Casablanca (default: all of {SEARCH_COUNTRY})")
+    ap.add_argument("--pages", type=int, default=1, help="result pages per search (10 offers, 1 search each)")
     ap.add_argument("--out", default="offers.csv")
     ap.add_argument("--append", action="store_true", help="keep existing rows in the CSV")
     ap.add_argument("--delay", type=float, default=3.0, help="seconds between requests")
     ap.add_argument("--max-links", type=int, default=10, help="offer links to follow per listing page (0 = none)")
     ap.add_argument("--keyword", default=INTERN_RE.pattern, help="regex the offer title must match")
     a = ap.parse_args()
-    urls = [l.strip() for l in Path(a.urls).read_text(encoding="utf-8").splitlines()
-            if l.strip() and not l.startswith("#")]
-    offers, report = collect(urls, a.delay, a.max_links, re.compile(a.keyword, re.I))
+    if not a.urls and not a.search:
+        ap.error("give --urls FILE and/or --search QUERY")
+    keyword_re = re.compile(a.keyword, re.I)
+    offers, report = [], []
+    if a.search:
+        try:
+            offers, report = search_offers(a.search, a.location, a.pages, keyword_re)
+        except SearchError as e:
+            sys.exit(str(e))
+    if a.urls:
+        urls = [l.strip() for l in Path(a.urls).read_text(encoding="utf-8").splitlines()
+                if l.strip() and not l.startswith("#")]
+        more, more_report = collect(urls, a.delay, a.max_links, keyword_re)
+        offers += more; report += more_report
     for url, msg in report:
         print(f"- {url}\n    {msg}")
     added, total = write_csv(offers, a.out, a.append)

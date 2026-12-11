@@ -1,0 +1,4 @@
+id,title,company,score,matching,missing,approved,apply_url
+412,Digital Marketing Intern,Nimbus Solutions (Demo),90,Email Marketing;Social Media;Google Analytics;Canva,,False,https://example.com/test-offer/412
+26,E-learning Content Intern,Kasbah Consulting (Demo),75,Communication;Canva;Content Creation,Presentation,False,https://example.com/test-offer/26
+27,Journalism Intern,Cedar Industries (Demo),50,Copywriting;Social Media;Communication,Journalism;Video Production,False,https://example.com/test-offer/27

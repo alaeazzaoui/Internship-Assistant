@@ -1,14 +1,4 @@
-cv,name,shortlisted,approved,best_offer,best_score,status
-my_cv.pdf,BERRHOUT Saad,3,3,Stage PFE Data Analyst (H/F) @ Circet Morocco,60,ok
-test_cv_finance.pdf,,0,0,,,"error: Gemini API error 503: {
-  ""error"": {
-    ""code"": 503,
-    ""message"": ""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",
-    ""status"": ""UNAVAILABLE""
-  }
-}
-"
-test_cv_marketing.pdf,,0,0,,,"error: Gemini API error 429: {
-  ""error"": {
-    ""code"": 429,
-    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceede"
+cv,name,shortlisted,approved,best_offer,best_score,status,machine_s,manual_min,saved_min
+my_cv.pdf,BERRHOUT Saad,3,0,NLP Intern @ Nimbus Solutions (Demo),100,ok,64.38,355.0,353.9
+test_cv_finance.pdf,Omar Tazi,3,3,Accounting Intern @ Argan Services (Demo),90,ok,46.55,355.0,354.2
+test_cv_marketing.pdf,Salma Idrissi,3,0,Digital Marketing Intern @ Nimbus Solutions (Demo),90,ok,50.38,355.0,354.2
